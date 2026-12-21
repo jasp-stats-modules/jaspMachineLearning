@@ -6,7 +6,7 @@ context("Library: studentGrades")
 test_that("mlRegressionBoosting results match", {
 
   # Run the R syntax of analysis 1 of the JASP example file on the data of the file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "studentGrades.jasp")
+  jaspFile <- jaspTools::examplePath("studentGrades.jasp", source = "library")
   set.seed(1)
   results <- jaspTools::runAnalysisSyntax(jaspFile = jaspFile, jaspMachineLearning::mlRegressionBoosting(
           data = NULL,
@@ -23,10 +23,9 @@ test_that("mlRegressionBoosting results match", {
   testPlot <- results[["state"]][["figures"]][[plotName]][["obj"]]
   jaspTools::expect_equal_plots(testPlot, "analysis-1_figure-2_predictive-performance-plot")
 
-  table <- results[["results"]][["regressionTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list("Gaussian", 79, 252, 64, 0.1, 17.9370036364461, 18, 19.4950249261441
-    ))
+  snapshotTableNode <- results[["results"]][["regressionTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "regression")
 
 })
 

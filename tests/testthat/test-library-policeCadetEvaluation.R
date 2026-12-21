@@ -6,7 +6,7 @@ context("Library: policeCadetEvaluation")
 test_that("mlClassificationDecisionTree results match", {
 
   # Run the R syntax of analysis 1 of the JASP example file on the data of the file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "policeCadetEvaluation.jasp")
+  jaspFile <- jaspTools::examplePath("policeCadetEvaluation.jasp", source = "library")
   set.seed(1)
   results <- jaspTools::runAnalysisSyntax(jaspFile = jaspFile, jaspMachineLearning::mlClassificationDecisionTree(
           data = NULL,
@@ -20,13 +20,13 @@ test_that("mlClassificationDecisionTree results match", {
           splitsTable = TRUE,
           target = ~ FinalE))
 
-  table <- results[["results"]][["classificationTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list(400, 1600, 0.001, 0, 0.8125))
+  snapshotTableNode <- results[["results"]][["classificationTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "classification")
 
-  table <- results[["results"]][["confusionTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list("Observed", "Fail", 0, 75, "", "Pass", 0, 325))
+  snapshotTableNode <- results[["results"]][["confusionTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "confusion")
 
   # The decision tree plot is not tested: the tree has no splits, so the plot only shows an error.
 
